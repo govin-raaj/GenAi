@@ -1,0 +1,24 @@
+{
+  "name": "genai",
+  "version": "1.0.0",
+  "description": "Building phase to the app",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/govin-raaj/GenAi.git"
+  },
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/govin-raaj/GenAi/issues"
+  },
+  "homepage": "https://github.com/govin-raaj/GenAi#readme",
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "mongoose": "^9.7.3"
+  }
+}
