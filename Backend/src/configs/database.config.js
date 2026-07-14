@@ -3,7 +3,7 @@ const mongoose=require("mongoose")
 async function connectToDB() {
 
     try {
-        const conn=await mongoose.connect(process.env.MONGO_URI)
+        const conn=await mongoose.connect(process.env.MONGODB_URI)
         console.log("Connected to Database || Conn: ",conn)
     }
     catch (err) {
