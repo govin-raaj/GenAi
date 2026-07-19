@@ -1,0 +1,188 @@
+@tailwind components;
+@tailwind utilities;
+
+.home-page {
+    @apply w-full min-h-screen bg-[#0d1117] text-slate-100 font-sans flex flex-col items-center justify-center gap-10 px-6 py-10;
+  }
+
+  .page-header {
+    @apply text-center max-w-3xl;
+  }
+
+  .page-header h1 {
+    @apply text-4xl font-bold tracking-tight text-slate-100 mb-3;
+  }
+
+  .page-header p {
+    @apply text-sm text-slate-400 leading-7 max-w-xl mx-auto;
+  }
+
+  .highlight {
+    @apply text-pink-500;
+  }
+
+  .interview-card {
+    @apply w-full max-w-6xl bg-[#161b22] border border-slate-800 rounded-[1.25rem] overflow-hidden shadow-2xl;
+  }
+
+  .interview-card__body {
+    @apply flex flex-col md:flex-row min-h-[520px];
+  }
+
+  .interview-card__footer {
+    @apply flex flex-col gap-3 md:flex-row md:items-center md:justify-between p-6 border-t border-slate-800;
+  }
+
+  .footer-info {
+    @apply text-xs text-slate-500;
+  }
+
+  .panel {
+    @apply flex-1 flex flex-col gap-5 p-6;
+  }
+
+  .panel__header {
+    @apply flex items-center gap-3 mb-2;
+  }
+
+  .panel__icon {
+    @apply flex items-center text-pink-500;
+  }
+
+  .panel__header h2 {
+    @apply text-base font-semibold text-slate-100 m-0;
+  }
+
+  .panel__textarea {
+    @apply w-full min-h-[245px] bg-[#1e2535] border border-slate-800 rounded-2xl px-4 py-4 text-sm text-slate-100 placeholder:text-slate-500 resize-none outline-none transition duration-150 focus:border-pink-500;
+  }
+
+  .panel__textarea--short {
+    @apply min-h-[96px];
+  }
+
+  .panel-divider {
+    @apply self-stretch w-full h-px bg-slate-800 md:w-px md:h-auto;
+  }
+
+  .upload-section {
+    @apply flex flex-col gap-3;
+  }
+
+  .section-label {
+    @apply inline-flex items-center gap-2 text-sm font-medium text-slate-200;
+  }
+
+  .dropzone {
+    @apply flex flex-col items-center justify-center gap-2 p-6 bg-[#1e2535] border-2 border-dashed border-slate-800 rounded-2xl cursor-pointer transition duration-200 ease-in-out;
+  }
+
+  .dropzone:hover {
+    @apply border-pink-500 bg-pink-500/5;
+  }
+
+  .dropzone__icon {
+    @apply text-pink-500 mb-1;
+  }
+
+  .dropzone__title {
+    @apply text-sm font-medium text-slate-100;
+  }
+
+  .dropzone__subtitle {
+    @apply text-xs text-slate-500;
+  }
+
+  .or-divider {
+    @apply flex items-center gap-3 text-xs text-slate-400;
+  }
+
+  .or-divider::before,
+  .or-divider::after {
+    content: "";
+    @apply flex-1 h-px bg-slate-800;
+  }
+
+  .self-description {
+    @apply flex flex-col gap-2;
+  }
+
+  .info-box {
+    @apply flex items-start gap-3 p-4 bg-[#1b2a4a] border border-[#2d4a7a] rounded-2xl;
+  }
+
+  .info-box__icon {
+    @apply text-sky-400 mt-1;
+  }
+
+  .info-box p {
+    @apply m-0 text-sm text-sky-200 leading-6;
+  }
+
+  .info-box p strong {
+    @apply text-slate-100;
+  }
+
+  .generate-btn {
+    @apply inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-pink-500 via-fuchsia-500 to-pink-600 text-white text-sm font-semibold rounded-2xl transition duration-200 active:scale-95;
+  }
+
+  .generate-btn:hover {
+    @apply opacity-95;
+  }
+
+  .recent-reports {
+    @apply flex flex-col gap-3 w-full max-w-6xl;
+  }
+
+  .reports-list {
+    @apply flex flex-wrap gap-3;
+  }
+
+  .report-item {
+    @apply flex-1 min-w-[260px] bg-[#161b22] border border-slate-800 rounded-2xl p-5 cursor-pointer transition duration-200 hover:border-pink-500;
+  }
+
+  .report-item h3 {
+    @apply text-base font-semibold text-slate-100 m-0;
+  }
+
+  .report-meta {
+    @apply text-sm text-slate-500;
+  }
+
+  .match-score {
+    @apply text-sm font-semibold;
+  }
+
+  .score--high {
+    @apply text-emerald-400;
+  }
+
+  .score--mid {
+    @apply text-amber-400;
+  }
+
+  .score--low {
+    @apply text-rose-400;
+  }
+
+  .page-footer {
+    @apply flex flex-wrap gap-4 justify-center text-xs text-slate-500 p-6;
+  }
+
+  .page-footer a {
+    @apply transition hover:text-slate-100;
+  }
+
+  .badge {
+    @apply inline-flex items-center px-2 py-1 rounded-full text-[0.6rem] font-semibold uppercase tracking-[0.15em];
+  }
+
+  .badge--required {
+    @apply bg-rose-500/10 text-rose-300 border border-rose-500/20;
+  }
+
+  .badge--best {
+    @apply bg-emerald-500/10 text-emerald-300 border border-emerald-500/20;
+  }

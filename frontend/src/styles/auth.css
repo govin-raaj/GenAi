@@ -1,0 +1,26 @@
+@tailwind components;
+@tailwind utilities;
+
+.form-container {
+    @apply w-full max-w-md bg-slate-950/80 border border-slate-800 rounded-[2rem] p-8 shadow-2xl backdrop-blur-md;
+  }
+
+  .form-container h1 {
+    @apply text-3xl font-semibold text-white mb-6;
+  }
+
+  .input-group {
+    @apply flex flex-col gap-2 mb-4;
+  }
+
+  .input-group label {
+    @apply text-sm text-slate-300;
+  }
+
+  .input-group input {
+    @apply w-full bg-slate-900 border border-slate-800 rounded-2xl px-4 py-3 text-slate-100 outline-none transition duration-150 focus:border-pink-500 focus:ring-2 focus:ring-pink-500/20;
+  }
+
+  .input-group input::placeholder {
+    @apply text-slate-500;
+  }
