@@ -3,11 +3,7 @@ import { useNavigate, Link } from 'react-router'
 import { useAuth } from '../hooks/useAuth'
 import Loader from '../../../components/Loader'
 import {
-    formContainerStyle,
-    formHeadingStyle,
-    inputGroupStyle,
-    labelStyle,
-    inputStyle,
+    authStyles,
 } from '../../../styles/authStyles'
 
 const Login = () => {
@@ -42,29 +38,30 @@ const Login = () => {
 
     return (
         <main className='min-h-screen flex items-center justify-center bg-[#0d1117] px-4 py-10'>
-            <div className={formContainerStyle}>
-                <h1 className={formHeadingStyle}>Login</h1>
+            <div className={authStyles.formContainerStyle}>
+                <h1 className={authStyles.formHeadingStyle}>Login</h1>
                 {localError && (
-                    <div className='mb-4 p-3 rounded-lg bg-rose-500/10 border border-rose-500/20'>
+                    <div role='alert' className='mb-4 p-3 rounded-lg bg-rose-500/10 border border-rose-500/20 flex items-start gap-2'>
+                        <svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' className='text-rose-400 shrink-0 mt-0.5'><circle cx='12' cy='12' r='10' /><line x1='12' y1='8' x2='12' y2='12' /><line x1='12' y1='16' x2='12.01' y2='16' /></svg>
                         <p className='text-sm text-rose-300'>{localError}</p>
                     </div>
                 )}
                 <form onSubmit={handleSubmit}>
-                    <div className={inputGroupStyle}>
-                        <label className={labelStyle} htmlFor='email'>Email</label>
+                    <div className={authStyles.inputGroupStyle}>
+                        <label className={authStyles.labelStyle} htmlFor='email'>Email</label>
                         <input
                             onChange={(e) => { setEmail(e.target.value); setLocalError("") }}
                             type='email' id='email' name='email' placeholder='Enter email address'
-                            className={inputStyle}
+                            className={authStyles.inputStyle}
                             disabled={loading}
                         />
                     </div>
-                    <div className={inputGroupStyle}>
-                        <label className={labelStyle} htmlFor='password'>Password</label>
+                    <div className={authStyles.inputGroupStyle}>
+                        <label className={authStyles.labelStyle} htmlFor='password'>Password</label>
                         <input
                             onChange={(e) => { setPassword(e.target.value); setLocalError("") }}
                             type='password' id='password' name='password' placeholder='Enter password'
-                            className={inputStyle}
+                            className={authStyles.inputStyle}
                             disabled={loading}
                         />
                     </div>

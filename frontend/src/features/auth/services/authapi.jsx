@@ -15,9 +15,13 @@ export async function register({ username, email, password }) {
         return response.data
 
     } catch (err) {
-
-        console.log(err)
-
+        const message =
+            err.response?.data?.message ||
+            err.response?.data?.error ||
+            (err.request && !err.response
+                ? 'Unable to reach the server. Please check your connection and try again.'
+                : 'Registration failed. Please try again.')
+        throw new Error(message)
     }
 
 }
@@ -33,7 +37,13 @@ export async function login({ email, password }) {
         return response.data
 
     } catch (err) {
-        console.log(err)
+        const message =
+            err.response?.data?.message ||
+            err.response?.data?.error ||
+            (err.request && !err.response
+                ? 'Unable to reach the server. Please check your connection and try again.'
+                : 'Login failed. Please check your credentials and try again.')
+        throw new Error(message)
     }
 
 }

@@ -4,6 +4,14 @@ import { InterviewContext } from "../interview.context"
 import { useParams } from "react-router"
 
 
+const getErrorMessage = (err, fallback) => (
+    err.response?.data?.message ||
+    err.response?.data?.error ||
+    (err.request && !err.response
+        ? 'Unable to reach the server. Please check your connection and try again.'
+        : fallback)
+)
+
 export const useInterview = () => {
 
     const context = useContext(InterviewContext)
@@ -13,61 +21,68 @@ export const useInterview = () => {
         throw new Error("useInterview must be used within an InterviewProvider")
     }
 
-    const { loading, setLoading, report, setReport, reports, setReports } = context
+    const { loading, setLoading, report, setReport, reports, setReports, error, setError } = context
 
     const generateReport = async ({ jobDescription, selfDescription, resumeFile }) => {
         setLoading(true)
-        let response = null
+        setError(null)
         try {
-            response = await generateInterviewReport({ jobDescription, selfDescription, resumeFile })
+            const response = await generateInterviewReport({ jobDescription, selfDescription, resumeFile })
             setReport(response.interviewReport)
-        } catch (error) {
-            console.log(error)
+            return response.interviewReport
+        } catch (err) {
+            console.error('Generate report error:', err)
+            const message = getErrorMessage(err, 'Failed to generate your interview report. Please try again.')
+            setError(message)
+            throw new Error(message)
         } finally {
             setLoading(false)
         }
-
-        return response.interviewReport
     }
 
     const getReportById = async (interviewId) => {
         setLoading(true)
-        let response = null
+        setError(null)
         try {
-            response = await getInterviewReportById(interviewId)
+            const response = await getInterviewReportById(interviewId)
             setReport(response.interviewReport)
-        } catch (error) {
-            console.log(error)
+            return response.interviewReport
+        } catch (err) {
+            console.error('Get report error:', err)
+            const message = getErrorMessage(err, 'Failed to load this interview report. Please try again.')
+            setError(message)
+            throw new Error(message)
         } finally {
             setLoading(false)
         }
-        return response.interviewReport
     }
 
     const getReports = async () => {
         setLoading(true)
-        let response = null
+        setError(null)
         try {
-            response = await getAllInterviewReports()
+            const response = await getAllInterviewReports()
             setReports(response.interviewReports)
-        } catch (error) {
-            console.log(error)
+            return response.interviewReports
+        } catch (err) {
+            console.error('Get reports error:', err)
+            const message = getErrorMessage(err, 'Failed to load your interview reports. Please try again.')
+            setError(message)
+            throw new Error(message)
         } finally {
             setLoading(false)
         }
-
-        return response.interviewReports
     }
 
 
     useEffect(() => {
         if (interviewId) {
-            getReportById(interviewId)
+            getReportById(interviewId).catch(() => {})
         } else {
-            getReports()
+            getReports().catch(() => {})
         }
     }, [ interviewId ])
 
-    return { loading, report, reports, generateReport, getReportById, getReports }
+    return { loading, report, reports, error, setError, generateReport, getReportById, getReports }
 
 }

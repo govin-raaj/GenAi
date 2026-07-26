@@ -13,6 +13,7 @@ export const useAuth = () => {
             setUser(data.user)
         } catch (err) {
             console.error('Login error:', err)
+            throw err
         } finally {
             setLoading(false)
         }
@@ -25,6 +26,7 @@ export const useAuth = () => {
             setUser(data.user)
         } catch (err) {
             console.error('Register error:', err)
+            throw err
         } finally {
             setLoading(false)
         }
