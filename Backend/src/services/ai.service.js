@@ -1,12 +1,9 @@
-const { GoogleGenAI } = require("@google/genai")
+const Groq = require("groq-sdk")
 const { z } = require("zod")
-const { zodToJsonSchema } = require("zod-to-json-schema")
 
-
-const ai = new GoogleGenAI({
-    apiKey: process.env.GOOGLE_GENAI_API_KEY
+const groq = new Groq({
+    apiKey: process.env.GROQ_API_KEY
 })
-
 
 const interviewReportSchema = z.object({
     matchScore: z.number().describe("A score between 0 and 100 indicating how well the candidate's profile matches the job describe"),
@@ -25,7 +22,7 @@ const interviewReportSchema = z.object({
 
     skillGaps: z.array(z.object({
         skill: z.string().describe("The skill which the candidate is lacking"),
-        severity: z.enum([ "low", "medium", "high" ]).describe("The severity of this skill gap, i.e. how important is this skill for the job and how much it can impact the candidate's chances")
+        severity: z.enum(["low", "medium", "high"]).describe("The severity of this skill gap, i.e. how important is this skill for the job and how much it can impact the candidate's chances")
     })).describe("List of skill gaps in the candidate's profile along with their severity"),
 
     preparationPlan: z.array(z.object({
@@ -38,27 +35,64 @@ const interviewReportSchema = z.object({
 })
 
 async function generateInterviewReport({ resume, selfDescription, jobDescription }) {
+    const responseSchema = z.toJSONSchema(interviewReportSchema, { target: "draft-07" })
 
+    const prompt = `
+                    You are an expert technical recruiter.
+                    Analyze the resume against the job description.
+                    Return ONLY valid JSON.
+                    The output must match this schema exactly:
+                    ${JSON.stringify(responseSchema)}
 
-    const prompt = `Generate an interview report for a candidate with the following details:
-                        Resume: ${resume}
-                        Self Description: ${selfDescription}
-                        Job Description: ${jobDescription}
-`
+                    Resume:
+                    ${resume}
 
-    const response = await ai.models.generateContent({
-        model: "gemini-3-flash-preview",
-        contents: prompt,
-        config: {
-            responseMimeType: "application/json",
-            responseSchema: zodToJsonSchema(interviewReportSchema),
-        }
+                    Self Description:
+                    ${selfDescription}
+
+                    Job Description:
+                    ${jobDescription}
+                    `;
+
+    const completion = await groq.chat.completions.create({
+        model: process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
+        messages: [
+            {
+                role: "system",
+                content: "You are an expert technical recruiter. Return only valid JSON and nothing else."
+            },
+            {
+                role: "user",
+                content: prompt
+            }
+        ],
+        temperature: 0,
+        response_format: { type: "json_object" }
     })
 
-    return JSON.parse(response.text)
+    const rawText = completion?.choices?.[0]?.message?.content?.trim() || ""
+    const cleanedText = rawText
+        .replace(/^```json\s*/i, "")
+        .replace(/^```\s*/i, "")
+        .replace(/```$/i, "")
+        .trim()
 
+    let parsedResponse
+    try {
+        parsedResponse = JSON.parse(cleanedText)
+    } catch (error) {
+        console.error("Failed to parse Groq response as JSON", error)
+        console.error(cleanedText)
+        throw new Error("Groq response was not valid JSON")
+    }
 
+    const validationResult = interviewReportSchema.safeParse(parsedResponse)
+    if (!validationResult.success) {
+        console.error("Groq response did not match the required schema", validationResult.error.flatten())
+        throw new Error("Groq response did not match the required schema")
+    }
+
+    return validationResult.data
 }
-
 
 module.exports = { generateInterviewReport }

@@ -38,6 +38,7 @@ import {
     scoreHighStyle,
     scoreMidStyle,
     scoreLowStyle,
+    interviewCardFooterStyle,
     pageFooterStyle,
     pageFooterLinkStyle,
 } from '../../../styles/homeStyles'
