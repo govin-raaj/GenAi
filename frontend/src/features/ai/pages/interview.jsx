@@ -63,9 +63,6 @@ const Interview = () => {
     const navigate = useNavigate()
 
     const handleBack = () => {
-        // Prefer going back in history so the user returns to wherever they came
-        // from (e.g. the home page's recent reports list), but fall back to home
-        // if this report was opened directly (no in-app history to go back to).
         if (window.history.state && window.history.state.idx > 0) {
             navigate(-1)
         } else {
