@@ -8,13 +8,11 @@ from app.routes.interview import router as interview_router
 
 load_dotenv()
 
-origins = os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",")
-
 app = FastAPI(title="GenAI FastAPI Backend")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=origins,
+    allow_origins=["*"],#for dev 
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
