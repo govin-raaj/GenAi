@@ -18,7 +18,14 @@ def register_user(payload, response: Response):
     user_id = str(result.inserted_id)
 
     token = jwt.encode({"id": user_id, "username": payload.username}, os.getenv("JWT_SECRET"), algorithm="HS256")
-    response.set_cookie(key="token", value=token, httponly=True, samesite="lax")
+    response.set_cookie(
+        key="token",
+        value=token,
+        httponly=True,
+        samesite="none",
+        secure=True,
+        path="/",
+    )
     return {"message": "User registered successfully", "user": {"id": user_id, "username": payload.username, "email": payload.email}}
 
 
@@ -32,7 +39,14 @@ def login_user(payload, response: Response):
         raise HTTPException(status_code=400, detail="Invalid email or password")
 
     token = jwt.encode({"id": str(user["_id"]), "username": user["username"]}, os.getenv("JWT_SECRET"), algorithm="HS256")
-    response.set_cookie(key="token", value=token, httponly=True, samesite="lax")
+    response.set_cookie(
+        key="token",
+        value=token,
+        httponly=True,
+        samesite="none",
+        secure=True,
+        path="/",
+    )
     return {"message": "User loggedIn successfully.", "user": {"id": str(user["_id"]), "username": user["username"], "email": user["email"]}}
 
 
@@ -40,7 +54,7 @@ def logout_user(request: Request, response: Response):
     token = request.cookies.get("token")
     if token:
         get_db()["blacklists"].insert_one({"token": token})
-    response.delete_cookie("token")
+    response.delete_cookie("token", path="/")
     return {"message": "User logged out successfully"}
 
 
