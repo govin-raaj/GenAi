@@ -12,7 +12,7 @@ app = FastAPI(title="GenAI FastAPI Backend")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],#for dev 
+    allow_origins=["https://gen-ai-omega-liart.vercel.app"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
