@@ -26,3 +26,4 @@ app.include_router(interview_router, prefix="/api/interview", tags=["interview"]
 @app.on_event("startup")
 def startup_event():
     connect_to_db()
+
