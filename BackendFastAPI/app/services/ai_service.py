@@ -51,5 +51,8 @@ Job Description:
     )
 
     content = response.choices[0].message.content.strip()
-    data = json.loads(content)
+    try:
+        data = json.loads(content)
+    except json.JSONDecodeError as exc:
+        raise RuntimeError(f"AI returned invalid JSON: {exc}") from exc
     return data
