@@ -1,52 +1,161 @@
-import io
-from fastapi import HTTPException, Request
-from pypdf import PdfReader
-from app.configs.database import get_db
-from app.middlewares.auth import get_current_user
-from app.services.ai_service import generate_interview_report
+from io import BytesIO
+
 from bson import ObjectId
+from bson.errors import InvalidId
+from fastapi import HTTPException, UploadFile
+from pypdf import PdfReader
+
+from database import interview_collection
+from services.ai_service import generate_interview_report
 
 
-async def generate_interview_report_controller(request: Request, self_description: str, job_description: str, resume_file):
-    user = get_current_user(request)
+MAX_FILE_SIZE = 5 * 1024 * 1024  # 5 MB
 
-    if not job_description or not job_description.strip():
-        raise HTTPException(status_code=400, detail="Job description is required.")
-    if not self_description or not self_description.strip():
-        raise HTTPException(status_code=400, detail="Self description is required.")
 
-    pdf_bytes = await resume_file.read()
-    reader = PdfReader(io.BytesIO(pdf_bytes))
-    resume_text = "\n".join(page.extract_text() or "" for page in reader.pages)
+async def generate_interview_report_controller(
+    job_description: str,
+    self_description: str,
+    resume: UploadFile,
+    current_user,
+):
+    """
+    Generate interview report using resume, self description and job description.
+    """
 
-    ai_result = await generate_interview_report(resume_text, self_description, job_description)
+    if not job_description.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Job description is required."
+        )
 
-    report = {
-        "user": user["_id"],
+    if not self_description.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Self description is required."
+        )
+
+    if resume is None:
+        raise HTTPException(
+            status_code=400,
+            detail="Resume file is required."
+        )
+
+    if resume.content_type != "application/pdf":
+        raise HTTPException(
+            status_code=400,
+            detail="Only PDF files are allowed."
+        )
+
+    pdf_bytes = await resume.read()
+
+    if len(pdf_bytes) > MAX_FILE_SIZE:
+        raise HTTPException(
+            status_code=400,
+            detail="Resume must be smaller than 5 MB."
+        )
+
+    try:
+        reader = PdfReader(BytesIO(pdf_bytes))
+
+        resume_text = ""
+
+        for page in reader.pages:
+            text = page.extract_text()
+
+            if text:
+                resume_text += text + "\n"
+
+    except Exception:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid PDF file."
+        )
+
+    # Generate AI report
+    ai_report = generate_interview_report(
+        resume=resume_text,
+        self_description=self_description,
+        job_description=job_description,
+    )
+
+    document = {
+        "user": current_user["id"],
         "resume": resume_text,
         "selfDescription": self_description,
         "jobDescription": job_description,
-        **ai_result,
+        **ai_report,
     }
 
-    result = get_db()["interviewreports"].insert_one(report)
-    report["id"] = str(result.inserted_id)
-    return {"message": "Interview report generated successfully.", "interviewReport": report}
+    result = interview_collection.insert_one(document)
+
+    document["_id"] = str(result.inserted_id)
+
+    return {
+        "message": "Interview report generated successfully.",
+        "interviewReport": document,
+    }
 
 
-def get_interview_report_controller(request: Request, interview_id: str):
-    user = get_current_user(request)
-    report = get_db()["interviewreports"].find_one({"_id": ObjectId(interview_id), "user": user["_id"]})
-    if not report:
-        raise HTTPException(status_code=404, detail="Interview report not found.")
-    report["id"] = str(report["_id"])
-    return {"message": "Interview report fetched successfully.", "interviewReport": report}
+def get_interview_report_by_id_controller(
+    interview_id: str,
+    current_user,
+):
+    """
+    Get interview report by id.
+    """
+
+    try:
+        object_id = ObjectId(interview_id)
+
+    except InvalidId:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid interview id."
+        )
+
+    report = interview_collection.find_one({
+        "_id": object_id,
+        "user": current_user["id"],
+    })
+
+    if report is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Interview report not found."
+        )
+
+    report["_id"] = str(report["_id"])
+
+    return {
+        "message": "Interview report fetched successfully.",
+        "interviewReport": report,
+    }
 
 
-def get_all_interview_reports_controller(request: Request):
-    user = get_current_user(request)
-    reports = list(get_db()["interviewreports"].find({"user": user["_id"]}).sort("createdAt", -1))
-    for item in reports:
-        item["id"] = str(item["_id"])
-        item.pop("_id", None)
-    return {"message": "Interview reports fetched successfully.", "interviewReports": reports}
+def get_all_interview_reports_controller(current_user):
+    """
+    Get all interview reports of logged in user.
+    """
+
+    reports = list(
+        interview_collection.find(
+            {"user": current_user["id"]},
+            {
+                "resume": 0,
+                "selfDescription": 0,
+                "jobDescription": 0,
+                "technicalQuestions": 0,
+                "behavioralQuestions": 0,
+                "skillGaps": 0,
+                "preparationPlan": 0,
+            },
+        ).sort("createdAt", -1)
+    )
+
+    for report in reports:
+        report["_id"] = str(report["_id"])
+
+    return {
+        "message": "Interview reports fetched successfully.",
+        "interviewReports": reports,
+    }

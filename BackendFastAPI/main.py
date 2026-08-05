@@ -1,37 +1,78 @@
 import os
-from pathlib import Path
+
+from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from dotenv import load_dotenv
-from app.configs.database import connect_to_db
-from app.routes.auth import router as auth_router
-from app.routes.interview import router as interview_router
 
-base_dir = Path(__file__).resolve().parent
-for env_path in [base_dir / ".env", base_dir.parent / "Backend" / ".env"]:
-    if env_path.exists():
-        load_dotenv(env_path)
-        break
-else:
-    load_dotenv()
+from database import connect_to_db, close_db
+from routers.auth import router as auth_router
+from routers.interview import router as interview_router
 
-app = FastAPI(title="GenAI FastAPI Backend")
+load_dotenv()
+
+app = FastAPI(
+    title="AI Interview Preparation API",
+    version="1.0.0"
+)
+
+
+# ------------------------
+# Database Events
+# ------------------------
+
+@app.on_event("startup")
+def startup():
+    connect_to_db()
+
+
+@app.on_event("shutdown")
+def shutdown():
+    close_db()
+
+
+# ------------------------
+# CORS Configuration
+# ------------------------
+
+is_dev = os.getenv("NODE_ENV", "development") != "production"
+
+frontend_origin = os.getenv(
+    "FRONTEND_ORIGIN",
+    "http://localhost:5173"
+)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=[frontend_origin] if is_dev else ["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-app.include_router(auth_router, prefix="/api/auth", tags=["auth"])
-app.include_router(interview_router, prefix="/api/interview", tags=["interview"])
 
-@app.on_event("startup")
-def startup_event():
-    connect_to_db()
+# ------------------------
+# Routes
+# ------------------------
+
+app.include_router(
+    auth_router,
+    prefix="/api/auth",
+    tags=["Authentication"]
+)
+
+app.include_router(
+    interview_router,
+    prefix="/api/interview",
+    tags=["Interview"]
+)
+
+
+# ------------------------
+# Health Check
+# ------------------------
 
 @app.get("/")
-def health_check():
-    return {"message": "Backend is running"}
+def root():
+    return {
+        "message": "AI Interview Preparation Backend is running."
+    }
