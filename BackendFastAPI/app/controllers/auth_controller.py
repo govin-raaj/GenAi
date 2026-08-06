@@ -58,7 +58,7 @@ def register_user_controller(user, response: Response):
         key="token",
         value=token,
         httponly=True,
-        samesite="lax",
+        samesite="none",
         secure=True
     )
 
@@ -110,8 +110,8 @@ def login_user_controller(user, response: Response):
         key="token",
         value=token,
         httponly=True,
-        samesite="lax",
-        secure=False
+        samesite="none",
+        secure=True
     )
 
     return {
