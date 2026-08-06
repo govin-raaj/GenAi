@@ -1,27 +1,45 @@
-from typing import Dict
-from fastapi import APIRouter, Request, Response
-from app.controllers.auth_controller import register_user as register_user_controller
-from app.controllers.auth_controller import login_user as login_user_controller
-from app.controllers.auth_controller import logout_user as logout_user_controller
-from app.controllers.auth_controller import get_me as get_me_controller
-from app.middlewares.auth import get_current_user
-from app.models.user import UserCreate, UserLogin
+from fastapi import APIRouter, Response, Cookie, Depends
+
+from app.controllers.auth_controller import (
+    register_user_controller,
+    login_user_controller,
+    logout_user_controller,
+    get_me_controller,
+)
+
+from app.middlewares.auth_middleware import auth_user
+from app.models.user import RegisterUser, LoginUser
 
 router = APIRouter()
 
-@router.post("/register", response_model=Dict[str, object])
-def register_user(payload: UserCreate, response: Response):
-    return register_user_controller(payload, response)
 
-@router.post("/login", response_model=Dict[str, object])
-def login_user(payload: UserLogin, response: Response):
-    return login_user_controller(payload, response)
+@router.post("/register")
+def register(user: RegisterUser,response: Response,):
+    """
+    Register a new user.
+    """
+    return register_user_controller(user, response)
+
+
+@router.post("/login")
+def login(user: LoginUser,response: Response,):
+    """
+    Login user with email and password.
+    """
+    return login_user_controller(user, response)
+
 
 @router.get("/logout")
-def logout_user(request: Request, response: Response):
-    return logout_user_controller(request, response)
+def logout(response: Response,token: str | None = Cookie(default=None),):
+    """
+    Logout user and blacklist JWT.
+    """
+    return logout_user_controller(token, response)
 
-@router.get("/get-me", response_model=Dict[str, object])
-def get_me(request: Request):
-    request.state.user = get_current_user(request)
-    return get_me_controller(request)
+
+@router.get("/get-me")
+def get_me(current_user=Depends(auth_user),):
+    """
+    Get current logged in user.
+    """
+    return get_me_controller(current_user)

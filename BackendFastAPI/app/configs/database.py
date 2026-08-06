@@ -1,43 +1,61 @@
 import os
-from pathlib import Path
-from dotenv import load_dotenv
+
 from pymongo import MongoClient
+from dotenv import load_dotenv
+
+load_dotenv()
 
 client = None
 db = None
 
-for env_path in [Path(__file__).resolve().parents[1] / ".env", Path(__file__).resolve().parents[2] / "Backend" / ".env"]:
-    if env_path.exists():
-        load_dotenv(env_path)
-        break
+users_collection = None
+interview_collection = None
+blacklist_collection = None
 
 
 def connect_to_db():
-    global client, db
-    if client is not None:
-        return client
+    global client
+    global db
+    global users_collection
+    global interview_collection
+    global blacklist_collection
 
     mongo_uri = os.getenv("MONGODB_URI")
+
     if not mongo_uri:
-        print("MONGODB_URI is not set; skipping MongoDB connection")
-        return None
+        print("MONGODB_URI is not set. Database features will be unavailable until configured.")
+        return False
 
     try:
         client = MongoClient(mongo_uri)
-        db = client.get_default_database()
-        print("Connected to MongoDB:", db.name)
-    except Exception as exc:
-        print("MongoDB connection failed:", exc)
+        db = client.get_default_database()#############
+        
+        users_collection = db["users"]
+        interview_collection = db["InterviewReport"]
+        blacklist_collection = db["blacklistTokens"]
+
+        print("✅ Connected to MongoDB")
+        return True
+
+    except Exception as e:
+        print(f"Database Connection Error: {e}")
         client = None
         db = None
+        users_collection = None
+        interview_collection = None
+        blacklist_collection = None
+        return False
 
-    return client
 
+def close_db():
+    global client
 
-def get_db():
-    global db
-    if client is None:
-        connect_to_db()
-    if db is None:
-        raise RuntimeError("MongoDB is not available")
-    return db
+    if client:
+        client.close()
+        print("MongoDB connection closed")
+
+    client = None
+    db = None
+    users_collection = None
+    interview_collection = None
+    blacklist_collection = None
