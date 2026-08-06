@@ -14,6 +14,12 @@ An intelligent interview preparation application powered by AI, designed to help
 - **User Authentication**: Secure login and registration system
 - **Modern UI**: Clean, responsive interface built with React and Tailwind CSS
 
+
+## 🌐 Live Demo
+
+- **Frontend**: https://gen-ai-omega-liart.vercel.app
+
+
 ## 🏗️ Project Structure
 
 ```
