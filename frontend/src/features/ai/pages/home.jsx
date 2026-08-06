@@ -1,5 +1,6 @@
 ﻿import React, { useState, useRef } from 'react'
 import { useInterview } from '../hooks/useInterview'
+import { useAuth } from '../../auth/hooks/useAuth'
 import { useNavigate } from 'react-router'
 import Loader from '../../../components/Loader'
 import {
@@ -8,6 +9,7 @@ import {
 
 const Home = () => {
 
+    const { loading: authLoading, handleLogout } = useAuth()
     const { loading, generateReport, reports, error: reportsError } = useInterview()
     const [ jobDescription, setJobDescription ] = useState("")
     const [ selfDescription, setSelfDescription ] = useState("")
@@ -50,6 +52,14 @@ const Home = () => {
         }
     }
 
+    const handleLogoutClick = async () => {
+        try {
+            await handleLogout()
+        } catch (err) {
+            console.error('Logout click error:', err)
+        }
+    }
+
     if (loading || submitting) {
         return <Loader label={submitting ? 'Generating your interview plan...' : 'Loading your interview plan...'} />
     }
@@ -59,8 +69,20 @@ const Home = () => {
     return (
         <div className={homePageStyle.homePageStyle}>
             <header className={homePageStyle.pageHeaderStyle}>
-                <h1 className={homePageStyle.pageHeaderH1Style}>Create Your Custom <span className={homePageStyle.highlightStyle}>Interview Plan</span></h1>
-                <p className={homePageStyle.pageHeaderPStyle}>Let our AI analyze the job requirements and your unique profile to build a winning strategy.</p>
+                <div className='flex flex-col gap-5 md:flex-row md:items-start md:justify-between'>
+                    <div>
+                        <h1 className={homePageStyle.pageHeaderH1Style}>Create Your Custom <span className={homePageStyle.highlightStyle}>Interview Plan</span></h1>
+                        <p className={homePageStyle.pageHeaderPStyle}>Let our AI analyze the job requirements and your unique profile to build a winning strategy.</p>
+                    </div>
+                    <button
+                        type='button'
+                        disabled={authLoading}
+                        onClick={handleLogoutClick}
+                        className='inline-flex items-center justify-center rounded-2xl border border-slate-800 bg-slate-950 px-4 py-3 text-sm font-semibold text-slate-100 transition hover:border-pink-500 hover:bg-pink-500/10 disabled:opacity-50 disabled:cursor-not-allowed'
+                    >
+                        Logout
+                    </button>
+                </div>
             </header>
 
             {displayError && (

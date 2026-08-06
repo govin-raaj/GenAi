@@ -1,5 +1,6 @@
 ﻿import React, { useState } from 'react'
 import { useInterview } from '../hooks/useInterview'
+import { useAuth } from '../../auth/hooks/useAuth'
 import { useNavigate } from 'react-router'
 import Loader from '../../../components/Loader'
 import {
@@ -59,6 +60,7 @@ const RoadMapDay = ({ day }) => (
 
 const Interview = () => {
     const [ activeNav, setActiveNav ] = useState('technical')
+    const { loading: authLoading, handleLogout } = useAuth()
     const { report, loading, error } = useInterview()
     const navigate = useNavigate()
 
@@ -70,6 +72,14 @@ const Interview = () => {
             navigate(-1)
         } else {
             navigate('/')
+        }
+    }
+
+    const handleLogoutClick = async () => {
+        try {
+            await handleLogout()
+        } catch (err) {
+            console.error('Logout click error:', err)
         }
     }
 
@@ -104,6 +114,9 @@ const Interview = () => {
                         <button type='button' onClick={handleBack} className={interviewStyles.backButtonStyle}>
                             <svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round'><line x1='19' y1='12' x2='5' y2='12' /><polyline points='12 19 5 12 12 5' /></svg>
                             Back
+                        </button>
+                        <button type='button' onClick={handleLogoutClick} disabled={authLoading} className='inline-flex w-full items-center justify-center rounded-2xl border border-slate-800 bg-slate-950 px-4 py-2 text-sm font-semibold text-slate-100 transition hover:border-pink-500 hover:bg-pink-500/10 disabled:opacity-50 disabled:cursor-not-allowed'>
+                            Logout
                         </button>
                         <p className={interviewStyles.interviewNavLabelStyle}>Sections</p>
                         {NAV_ITEMS.map(item => (
