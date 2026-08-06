@@ -4,9 +4,9 @@ from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from database import connect_to_db, close_db
-from routers.auth import router as auth_router
-from routers.interview import router as interview_router
+from app.configs.database import connect_to_db, close_db
+from app.routes.auth import router as auth_router
+from app.routes.interview import router as interview_router
 
 load_dotenv()
 

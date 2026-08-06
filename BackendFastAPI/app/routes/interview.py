@@ -6,13 +6,13 @@ from fastapi import (
     Form,
 )
 
-from controllers.interview_controller import (
+from app.controllers.interview_controller import (
     generate_interview_report_controller,
     get_interview_report_by_id_controller,
     get_all_interview_reports_controller,
 )
 
-from middlewares.auth_middleware import auth_user
+from app.middlewares.auth_middleware import auth_user
 
 router = APIRouter()
 

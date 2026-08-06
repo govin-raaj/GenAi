@@ -1,14 +1,14 @@
 from fastapi import APIRouter, Response, Cookie, Depends
 
-from controllers.auth_controller import (
+from app.controllers.auth_controller import (
     register_user_controller,
     login_user_controller,
     logout_user_controller,
     get_me_controller,
 )
 
-from middlewares.auth_middleware import auth_user
-from models.user import RegisterUser, LoginUser
+from app.middlewares.auth_middleware import auth_user
+from app.models.user import RegisterUser, LoginUser
 
 router = APIRouter()
 

@@ -4,7 +4,7 @@ from dotenv import load_dotenv
 from fastapi import Cookie, HTTPException
 from jose import JWTError, jwt
 
-from database import blacklist_collection
+from app.configs import database
 
 load_dotenv()
 
@@ -25,7 +25,7 @@ def auth_user(token: str | None = Cookie(default=None)):
         )
 
     # Check whether token is blacklisted
-    blacklisted = blacklist_collection.find_one({
+    blacklisted = database.blacklist_collection.find_one({
         "token": token
     })
 

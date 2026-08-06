@@ -7,7 +7,7 @@ from fastapi import HTTPException, Response
 from jose import jwt
 from passlib.context import CryptContext
 
-from database import users_collection, blacklist_collection
+from app.configs import database
 
 load_dotenv()
 
@@ -25,7 +25,7 @@ def register_user_controller(user, response: Response):
     Register a new user.
     """
 
-    existing_user = users_collection.find_one({
+    existing_user = database.users_collection.find_one({
         "$or": [
             {"username": user.username},
             {"email": user.email}
@@ -40,7 +40,7 @@ def register_user_controller(user, response: Response):
 
     hashed_password = pwd_context.hash(user.password)
 
-    result = users_collection.insert_one({
+    result = database.users_collection.insert_one({
         "username": user.username,
         "email": user.email,
         "password": hashed_password
@@ -79,7 +79,7 @@ def login_user_controller(user, response: Response):
     Login user.
     """
 
-    existing_user = users_collection.find_one({
+    existing_user = database.users_collection.find_one({
         "email": user.email
     })
 
@@ -135,7 +135,7 @@ def logout_user_controller(
     """
 
     if token:
-        blacklist_collection.insert_one({
+        database.blacklist_collection.insert_one({
             "token": token,
             "createdAt": datetime.utcnow()
         })
@@ -152,7 +152,7 @@ def get_me_controller(current_user):
     Get logged in user.
     """
 
-    user = users_collection.find_one({
+    user = database.users_collection.find_one({
         "_id": ObjectId(current_user["id"])
     })
 

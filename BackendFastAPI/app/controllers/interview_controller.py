@@ -5,8 +5,8 @@ from bson.errors import InvalidId
 from fastapi import HTTPException, UploadFile
 from pypdf import PdfReader
 
-from database import interview_collection
-from services.ai_service import generate_interview_report
+from app.configs import database
+from app.services.ai_service import generate_interview_report
 
 
 MAX_FILE_SIZE = 5 * 1024 * 1024  # 5 MB
@@ -72,11 +72,17 @@ async def generate_interview_report_controller(
         )
 
     # Generate AI report
-    ai_report = generate_interview_report(
-        resume=resume_text,
-        self_description=self_description,
-        job_description=job_description,
-    )
+    try:
+        ai_report = generate_interview_report(
+            resume=resume_text,
+            self_description=self_description,
+            job_description=job_description,
+        )
+    except RuntimeError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail=str(exc),
+        ) from exc
 
     document = {
         "user": current_user["id"],
@@ -86,7 +92,7 @@ async def generate_interview_report_controller(
         **ai_report,
     }
 
-    result = interview_collection.insert_one(document)
+    result = database.interview_collection.insert_one(document)
 
     document["_id"] = str(result.inserted_id)
 
@@ -113,7 +119,7 @@ def get_interview_report_by_id_controller(
             detail="Invalid interview id."
         )
 
-    report = interview_collection.find_one({
+    report = database.interview_collection.find_one({
         "_id": object_id,
         "user": current_user["id"],
     })
@@ -138,7 +144,7 @@ def get_all_interview_reports_controller(current_user):
     """
 
     reports = list(
-        interview_collection.find(
+        database.interview_collection.find(
             {"user": current_user["id"]},
             {
                 "resume": 0,

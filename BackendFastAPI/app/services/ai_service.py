@@ -1,20 +1,12 @@
 import os
-
 from dotenv import load_dotenv
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_groq import ChatGroq
 
-from models.interview import InterviewReport
+from app.models.interview_report import InterviewReport
 
 load_dotenv()
 
-llm = ChatGroq(
-    model=os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile"),
-    api_key=os.getenv("GROQ_API_KEY"),
-    temperature=0,
-)
-
-structured_llm = llm.with_structured_output(InterviewReport)
 
 prompt = ChatPromptTemplate.from_messages(
     [
@@ -77,6 +69,21 @@ Generate:
 )
 
 
+def _get_structured_llm():
+    api_key = os.getenv("GROQ_API_KEY")
+
+    if not api_key:
+        raise RuntimeError("GROQ_API_KEY is not configured. Set it to generate interview reports.")
+
+    llm = ChatGroq(
+        model=os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile"),
+        api_key=api_key,
+        temperature=0,
+    )
+
+    return llm.with_structured_output(InterviewReport)
+
+
 def generate_interview_report(
     resume: str,
     self_description: str,
@@ -86,6 +93,7 @@ def generate_interview_report(
     Generate interview report using LangChain + Groq.
     """
 
+    structured_llm = _get_structured_llm()
     chain = prompt | structured_llm
 
     response = chain.invoke(
