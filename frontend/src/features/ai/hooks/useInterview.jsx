@@ -2,15 +2,8 @@ import { getAllInterviewReports, generateInterviewReport, getInterviewReportById
 import { useContext, useEffect } from "react"
 import { InterviewContext } from "../interview.context"
 import { useParams } from "react-router"
+import { getApiErrorMessage } from "../../../utils/apiError"
 
-
-const getErrorMessage = (err, fallback) => (
-    err.response?.data?.message ||
-    err.response?.data?.error ||
-    (err.request && !err.response
-        ? 'Unable to reach the server. Please check your connection and try again.'
-        : fallback)
-)
 
 export const useInterview = () => {
 
@@ -32,7 +25,7 @@ export const useInterview = () => {
             return response.interviewReport
         } catch (err) {
             console.error('Generate report error:', err)
-            const message = getErrorMessage(err, 'Failed to generate your interview report. Please try again.')
+            const message = getApiErrorMessage(err, 'Failed to generate your interview report. Please try again.')
             setError(message)
             throw new Error(message)
         } finally {
@@ -49,7 +42,7 @@ export const useInterview = () => {
             return response.interviewReport
         } catch (err) {
             console.error('Get report error:', err)
-            const message = getErrorMessage(err, 'Failed to load this interview report. Please try again.')
+            const message = getApiErrorMessage(err, 'Failed to load this interview report. Please try again.')
             setError(message)
             throw new Error(message)
         } finally {
@@ -66,7 +59,7 @@ export const useInterview = () => {
             return response.interviewReports
         } catch (err) {
             console.error('Get reports error:', err)
-            const message = getErrorMessage(err, 'Failed to load your interview reports. Please try again.')
+            const message = getApiErrorMessage(err, 'Failed to load your interview reports. Please try again.')
             setError(message)
             throw new Error(message)
         } finally {

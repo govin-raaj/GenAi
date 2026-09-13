@@ -80,13 +80,14 @@ def login_user_controller(user, response: Response):
     existing_user = database.users_collection.find_one({
         "email": user.email
     })
-
+    print("Password mismatch")
     if not existing_user:
         raise HTTPException(
             status_code=400,
             detail="Invalid email or password"
         )
-
+    
+    print("Password mismatch----------------")
     if not pwd_context.verify(
         user.password,
         existing_user["password"]
